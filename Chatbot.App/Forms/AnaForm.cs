@@ -1,10 +1,98 @@
+using Chatbot.Core.Models;
+using Chatbot.Core.Services;
+
 namespace Chatbot.App.Forms;
 
-/// <summary>Sohbet arayüzü.</summary>
+/// <summary>Sohbet arayüzü. Sohbet mantığı ChatServisi'ndedir, form yalnızca gösterir ve olayları bağlar.</summary>
 public partial class AnaForm : Form
 {
+    private static readonly Color KullaniciRengi = Color.FromArgb(0, 84, 166);
+    private static readonly Color BotRengi = Color.FromArgb(22, 101, 52);
+
+    private readonly ChatServisi _servis = new();
+
     public AnaForm()
     {
         InitializeComponent();
+        _servis.Oturum.Model = ChatServisi.OnerilenModel;
+    }
+
+    private async void btnGonder_Click(object sender, EventArgs e) => await MesajGonderAsync();
+
+    /// <summary>Enter gönderir, Shift+Enter yeni satır ekler.</summary>
+    private async void txtMesaj_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter || e.Shift)
+            return;
+        e.SuppressKeyPress = true;
+        if (btnGonder.Enabled)
+            await MesajGonderAsync();
+    }
+
+    private async Task MesajGonderAsync()
+    {
+        var metin = txtMesaj.Text.Trim();
+        MesgulAyarla(true);
+        try
+        {
+            if (metin.Length > 0)
+            {
+                MesajYaz(new Mesaj(Rol.User, metin, DateTime.Now));
+                txtMesaj.Clear();
+            }
+
+            var ilkParca = true;
+            await foreach (var parca in _servis.GonderAsync(metin))
+            {
+                if (ilkParca)
+                    BaslikYaz(Rol.Assistant, DateTime.Now);
+                ilkParca = false;
+                MetinEkle(parca, Rol.Assistant, Font);
+            }
+            MetinEkle("\n\n", Rol.Assistant, Font);
+            lblDurum.Text = "Hazır";
+        }
+        catch (ChatException hata)
+        {
+            lblDurum.Text = hata.Message;
+        }
+        finally
+        {
+            MesgulAyarla(false);
+        }
+    }
+
+    /// <summary>Yanıt beklenirken gönderimi kapatır ve "Yazıyor…" göstergesini açar.</summary>
+    private void MesgulAyarla(bool mesgul)
+    {
+        btnGonder.Enabled = !mesgul;
+        lblYaziyor.Text = mesgul ? "Yazıyor…" : "";
+        if (mesgul)
+            lblDurum.Text = "Yanıt bekleniyor…";
+        else
+            txtMesaj.Focus();
+    }
+
+    private void MesajYaz(Mesaj mesaj)
+    {
+        BaslikYaz(mesaj.Rol, mesaj.Zaman);
+        MetinEkle(mesaj.Icerik + "\n\n", mesaj.Rol, Font);
+    }
+
+    private void BaslikYaz(Rol rol, DateTime zaman)
+    {
+        using var kalin = new Font(Font, FontStyle.Bold);
+        MetinEkle($"{(rol == Rol.User ? "Sen" : "Bot")}  {zaman:HH:mm:ss}\n", rol, kalin);
+    }
+
+    /// <summary>Sohbet alanının sonuna metin ekler: kullanıcı sağda mavi, bot solda yeşil.</summary>
+    private void MetinEkle(string metin, Rol rol, Font yaziTipi)
+    {
+        rtbSohbet.Select(rtbSohbet.TextLength, 0);
+        rtbSohbet.SelectionAlignment = rol == Rol.User ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        rtbSohbet.SelectionColor = rol == Rol.User ? KullaniciRengi : BotRengi;
+        rtbSohbet.SelectionFont = yaziTipi;
+        rtbSohbet.SelectedText = metin;
+        rtbSohbet.ScrollToCaret();
     }
 }
