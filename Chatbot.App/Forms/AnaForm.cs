@@ -9,6 +9,8 @@ public partial class AnaForm : Form
     private static readonly Color KullaniciRengi = Color.FromArgb(0, 84, 166);
     private static readonly Color BotRengi = Color.FromArgb(22, 101, 52);
 
+    private const string TemizleKomutu = "/temizle";
+
     private readonly ChatServisi _servis = new();
 
     public AnaForm()
@@ -72,6 +74,13 @@ public partial class AnaForm : Form
     private async Task MesajGonderAsync()
     {
         var metin = txtMesaj.Text.Trim();
+        if (metin.Equals(TemizleKomutu, StringComparison.OrdinalIgnoreCase))
+        {
+            txtMesaj.Clear();
+            SohbetiTemizle();
+            return;
+        }
+
         AyarlariUygula();
         MesgulAyarla(true);
         try
@@ -103,11 +112,68 @@ public partial class AnaForm : Form
         }
     }
 
+    private void btnTemizle_Click(object sender, EventArgs e) => SohbetiTemizle();
+
+    private void SohbetiTemizle()
+    {
+        _servis.Oturum.Mesajlar.Clear();
+        rtbSohbet.Clear();
+        lblDurum.Text = "Sohbet geçmişi temizlendi";
+        txtMesaj.Focus();
+    }
+
+    private async void btnKaydet_Click(object sender, EventArgs e)
+    {
+        if (dlgKaydet.ShowDialog(this) != DialogResult.OK)
+            return;
+        try
+        {
+            AyarlariUygula();
+            await GecmisDeposu.KaydetAsync(_servis.Oturum, dlgKaydet.FileName);
+            lblDurum.Text = $"Kaydedildi: {dlgKaydet.FileName}";
+        }
+        catch (ChatException hata)
+        {
+            lblDurum.Text = hata.Message;
+        }
+    }
+
+    private async void btnYukle_Click(object sender, EventArgs e)
+    {
+        if (dlgYukle.ShowDialog(this) != DialogResult.OK)
+            return;
+        try
+        {
+            OturumuGoster(await GecmisDeposu.YukleAsync(dlgYukle.FileName));
+        }
+        catch (ChatException hata)
+        {
+            lblDurum.Text = hata.Message;
+        }
+    }
+
+    /// <summary>Yüklenen oturumu etkin yapar; sohbet kaldığı yerden sürer.</summary>
+    private void OturumuGoster(SohbetOturumu oturum)
+    {
+        _servis.Oturum = oturum;
+        txtTalimat.Text = oturum.SistemTalimati;
+        rtbSohbet.Clear();
+        foreach (var mesaj in oturum.Mesajlar)
+            MesajYaz(mesaj);
+
+        lblDurum.Text = $"{oturum.Mesajlar.Count} mesaj yüklendi";
+        if (cmbModel.Items.Contains(oturum.Model))
+            cmbModel.SelectedItem = oturum.Model;
+        else
+            lblDurum.Text += $"; '{oturum.Model}' modeli yüklü değil, seçili modelle devam edilecek";
+    }
+
     /// <summary>Yanıt beklenirken gönderimi kapatır ve "Yazıyor…" göstergesini açar.</summary>
     private void MesgulAyarla(bool mesgul)
     {
         btnGonder.Enabled = !mesgul;
         tlpUst.Enabled = !mesgul;
+        flpIslemler.Enabled = !mesgul;
         lblYaziyor.Text = mesgul ? "Yazıyor…" : "";
         if (mesgul)
             lblDurum.Text = "Yanıt bekleniyor…";

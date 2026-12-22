@@ -30,10 +30,17 @@ partial class AnaForm
         lblYaziyor = new Label();
         txtMesaj = new TextBox();
         btnGonder = new Button();
+        flpIslemler = new FlowLayoutPanel();
+        btnTemizle = new Button();
+        btnKaydet = new Button();
+        btnYukle = new Button();
+        dlgKaydet = new SaveFileDialog();
+        dlgYukle = new OpenFileDialog();
         stsDurum = new StatusStrip();
         lblDurum = new ToolStripStatusLabel();
         tlpUst.SuspendLayout();
         tlpAlt.SuspendLayout();
+        flpIslemler.SuspendLayout();
         stsDurum.SuspendLayout();
         SuspendLayout();
         // 
@@ -139,10 +146,12 @@ partial class AnaForm
         tlpAlt.Controls.Add(lblYaziyor, 0, 0);
         tlpAlt.Controls.Add(txtMesaj, 0, 1);
         tlpAlt.Controls.Add(btnGonder, 1, 1);
+        tlpAlt.Controls.Add(flpIslemler, 0, 2);
         tlpAlt.Dock = DockStyle.Bottom;
         tlpAlt.Name = "tlpAlt";
         tlpAlt.Padding = new Padding(6);
-        tlpAlt.RowCount = 2;
+        tlpAlt.RowCount = 3;
+        tlpAlt.RowStyles.Add(new RowStyle());
         tlpAlt.RowStyles.Add(new RowStyle());
         tlpAlt.RowStyles.Add(new RowStyle());
         tlpAlt.TabIndex = 0;
@@ -175,6 +184,55 @@ partial class AnaForm
         btnGonder.UseVisualStyleBackColor = true;
         btnGonder.Click += btnGonder_Click;
         // 
+        // flpIslemler
+        // 
+        flpIslemler.AutoSize = true;
+        flpIslemler.Controls.Add(btnTemizle);
+        flpIslemler.Controls.Add(btnKaydet);
+        flpIslemler.Controls.Add(btnYukle);
+        flpIslemler.Margin = new Padding(0);
+        flpIslemler.Name = "flpIslemler";
+        flpIslemler.TabIndex = 3;
+        // 
+        // btnTemizle
+        // 
+        btnTemizle.Name = "btnTemizle";
+        btnTemizle.Size = new Size(100, 30);
+        btnTemizle.TabIndex = 0;
+        btnTemizle.Text = "Temizle";
+        btnTemizle.UseVisualStyleBackColor = true;
+        btnTemizle.Click += btnTemizle_Click;
+        // 
+        // btnKaydet
+        // 
+        btnKaydet.Name = "btnKaydet";
+        btnKaydet.Size = new Size(100, 30);
+        btnKaydet.TabIndex = 1;
+        btnKaydet.Text = "Kaydet…";
+        btnKaydet.UseVisualStyleBackColor = true;
+        btnKaydet.Click += btnKaydet_Click;
+        // 
+        // btnYukle
+        // 
+        btnYukle.Name = "btnYukle";
+        btnYukle.Size = new Size(100, 30);
+        btnYukle.TabIndex = 2;
+        btnYukle.Text = "Yükle…";
+        btnYukle.UseVisualStyleBackColor = true;
+        btnYukle.Click += btnYukle_Click;
+        // 
+        // dlgKaydet
+        // 
+        dlgKaydet.DefaultExt = "json";
+        dlgKaydet.FileName = "sohbet.json";
+        dlgKaydet.Filter = "Sohbet dosyası (*.json)|*.json";
+        dlgKaydet.Title = "Sohbeti kaydet";
+        // 
+        // dlgYukle
+        // 
+        dlgYukle.Filter = "Sohbet dosyası (*.json)|*.json";
+        dlgYukle.Title = "Sohbet yükle";
+        // 
         // stsDurum
         // 
         stsDurum.Items.AddRange(new ToolStripItem[] { lblDurum });
@@ -206,6 +264,7 @@ partial class AnaForm
         tlpUst.PerformLayout();
         tlpAlt.ResumeLayout(false);
         tlpAlt.PerformLayout();
+        flpIslemler.ResumeLayout(false);
         stsDurum.ResumeLayout(false);
         stsDurum.PerformLayout();
         ResumeLayout(false);
@@ -227,6 +286,12 @@ partial class AnaForm
     private Label lblYaziyor;
     private TextBox txtMesaj;
     private Button btnGonder;
+    private FlowLayoutPanel flpIslemler;
+    private Button btnTemizle;
+    private Button btnKaydet;
+    private Button btnYukle;
+    private SaveFileDialog dlgKaydet;
+    private OpenFileDialog dlgYukle;
     private StatusStrip stsDurum;
     private ToolStripStatusLabel lblDurum;
 }
