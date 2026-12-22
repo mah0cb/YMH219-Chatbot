@@ -27,9 +27,12 @@ partial class AnaForm
         txtTalimat = new TextBox();
         rtbSohbet = new RichTextBox();
         tlpAlt = new TableLayoutPanel();
+        lblHata = new Label();
         lblYaziyor = new Label();
         txtMesaj = new TextBox();
+        flpGonder = new FlowLayoutPanel();
         btnGonder = new Button();
+        btnDurdur = new Button();
         flpIslemler = new FlowLayoutPanel();
         btnTemizle = new Button();
         btnKaydet = new Button();
@@ -40,6 +43,7 @@ partial class AnaForm
         lblDurum = new ToolStripStatusLabel();
         tlpUst.SuspendLayout();
         tlpAlt.SuspendLayout();
+        flpGonder.SuspendLayout();
         flpIslemler.SuspendLayout();
         stsDurum.SuspendLayout();
         SuspendLayout();
@@ -143,18 +147,31 @@ partial class AnaForm
         tlpAlt.ColumnCount = 2;
         tlpAlt.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpAlt.ColumnStyles.Add(new ColumnStyle());
-        tlpAlt.Controls.Add(lblYaziyor, 0, 0);
-        tlpAlt.Controls.Add(txtMesaj, 0, 1);
-        tlpAlt.Controls.Add(btnGonder, 1, 1);
-        tlpAlt.Controls.Add(flpIslemler, 0, 2);
+        tlpAlt.Controls.Add(lblHata, 0, 0);
+        tlpAlt.Controls.Add(lblYaziyor, 0, 1);
+        tlpAlt.Controls.Add(txtMesaj, 0, 2);
+        tlpAlt.Controls.Add(flpGonder, 1, 2);
+        tlpAlt.Controls.Add(flpIslemler, 0, 3);
+        tlpAlt.SetColumnSpan(lblHata, 2);
         tlpAlt.Dock = DockStyle.Bottom;
         tlpAlt.Name = "tlpAlt";
         tlpAlt.Padding = new Padding(6);
-        tlpAlt.RowCount = 3;
+        tlpAlt.RowCount = 4;
+        tlpAlt.RowStyles.Add(new RowStyle());
         tlpAlt.RowStyles.Add(new RowStyle());
         tlpAlt.RowStyles.Add(new RowStyle());
         tlpAlt.RowStyles.Add(new RowStyle());
         tlpAlt.TabIndex = 0;
+        // 
+        // lblHata
+        // 
+        lblHata.AutoSize = true;
+        lblHata.Dock = DockStyle.Fill;
+        lblHata.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        lblHata.ForeColor = Color.FromArgb(185, 28, 28);
+        lblHata.Margin = new Padding(3);
+        lblHata.Name = "lblHata";
+        lblHata.Visible = false;
         // 
         // lblYaziyor
         // 
@@ -175,6 +192,16 @@ partial class AnaForm
         txtMesaj.TabIndex = 0;
         txtMesaj.KeyDown += txtMesaj_KeyDown;
         // 
+        // flpGonder
+        // 
+        flpGonder.AutoSize = true;
+        flpGonder.Controls.Add(btnGonder);
+        flpGonder.Controls.Add(btnDurdur);
+        flpGonder.FlowDirection = FlowDirection.TopDown;
+        flpGonder.Margin = new Padding(0);
+        flpGonder.Name = "flpGonder";
+        flpGonder.TabIndex = 1;
+        // 
         // btnGonder
         // 
         btnGonder.Name = "btnGonder";
@@ -183,6 +210,16 @@ partial class AnaForm
         btnGonder.Text = "Gönder";
         btnGonder.UseVisualStyleBackColor = true;
         btnGonder.Click += btnGonder_Click;
+        // 
+        // btnDurdur
+        // 
+        btnDurdur.Enabled = false;
+        btnDurdur.Name = "btnDurdur";
+        btnDurdur.Size = new Size(100, 30);
+        btnDurdur.TabIndex = 2;
+        btnDurdur.Text = "Durdur";
+        btnDurdur.UseVisualStyleBackColor = true;
+        btnDurdur.Click += btnDurdur_Click;
         // 
         // flpIslemler
         // 
@@ -259,11 +296,13 @@ partial class AnaForm
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Ders Asistanı Sohbet";
+        FormClosing += AnaForm_FormClosing;
         Shown += AnaForm_Shown;
         tlpUst.ResumeLayout(false);
         tlpUst.PerformLayout();
         tlpAlt.ResumeLayout(false);
         tlpAlt.PerformLayout();
+        flpGonder.ResumeLayout(false);
         flpIslemler.ResumeLayout(false);
         stsDurum.ResumeLayout(false);
         stsDurum.PerformLayout();
@@ -283,9 +322,12 @@ partial class AnaForm
     private TextBox txtTalimat;
     private RichTextBox rtbSohbet;
     private TableLayoutPanel tlpAlt;
+    private Label lblHata;
     private Label lblYaziyor;
     private TextBox txtMesaj;
+    private FlowLayoutPanel flpGonder;
     private Button btnGonder;
+    private Button btnDurdur;
     private FlowLayoutPanel flpIslemler;
     private Button btnTemizle;
     private Button btnKaydet;

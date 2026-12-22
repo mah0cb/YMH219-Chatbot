@@ -12,6 +12,7 @@ public partial class AnaForm : Form
     private const string TemizleKomutu = "/temizle";
 
     private readonly ChatServisi _servis = new();
+    private CancellationTokenSource? _iptal;
 
     public AnaForm()
     {
@@ -27,6 +28,7 @@ public partial class AnaForm : Form
     /// <summary>Sunucudaki yüklü modelleri listeye doldurur, mümkünse önceki seçimi korur.</summary>
     private async Task ModelleriListeleAsync()
     {
+        HataTemizle();
         btnModelleriYenile.Enabled = false;
         lblDurum.Text = "Modeller alınıyor…";
         try
@@ -43,7 +45,7 @@ public partial class AnaForm : Form
         }
         catch (ChatException hata)
         {
-            lblDurum.Text = hata.Message;
+            HataGoster(hata.Message);
         }
         finally
         {
@@ -73,6 +75,7 @@ public partial class AnaForm : Form
 
     private async Task MesajGonderAsync()
     {
+        HataTemizle();
         var metin = txtMesaj.Text.Trim();
         if (metin.Equals(TemizleKomutu, StringComparison.OrdinalIgnoreCase))
         {
@@ -83,6 +86,8 @@ public partial class AnaForm : Form
 
         AyarlariUygula();
         MesgulAyarla(true);
+        _iptal = new CancellationTokenSource();
+        var ilkParca = true;
         try
         {
             if (metin.Length > 0)
@@ -91,9 +96,10 @@ public partial class AnaForm : Form
                 txtMesaj.Clear();
             }
 
-            var ilkParca = true;
-            await foreach (var parca in _servis.GonderAsync(metin))
+            await foreach (var parca in _servis.GonderAsync(metin, _iptal.Token))
             {
+                if (IsDisposed)
+                    return;
                 if (ilkParca)
                     BaslikYaz(Rol.Assistant, DateTime.Now);
                 ilkParca = false;
@@ -102,15 +108,52 @@ public partial class AnaForm : Form
             MetinEkle("\n\n", Rol.Assistant, Font);
             lblDurum.Text = "Hazır";
         }
+        catch (OperationCanceledException)
+        {
+            // Form kapanırken iptal edildiyse kontroller artık yok.
+            if (IsDisposed)
+                return;
+            YarimKalaniGoster(metin, yanitVar: !ilkParca, "durduruldu");
+            lblDurum.Text = "Yanıt durduruldu";
+        }
         catch (ChatException hata)
         {
-            lblDurum.Text = hata.Message;
+            YarimKalaniGoster(metin, yanitVar: !ilkParca, "iletilemedi");
+            HataGoster(hata.Message);
         }
         finally
         {
-            MesgulAyarla(false);
+            _iptal.Dispose();
+            _iptal = null;
+            if (!IsDisposed)
+                MesgulAyarla(false);
         }
     }
+
+    /// <summary>Sohbette yarım kalan gönderimi işaretler; hiç yanıt yoksa metni kutuya geri koyar.</summary>
+    private void YarimKalaniGoster(string metin, bool yanitVar, string neden)
+    {
+        if (metin.Length == 0)
+            return;
+        MetinEkle(yanitVar ? $" [{neden}]\n\n" : $"[{neden}]\n\n", yanitVar ? Rol.Assistant : Rol.User, Font);
+        if (!yanitVar)
+            txtMesaj.Text = metin;
+    }
+
+    private void btnDurdur_Click(object sender, EventArgs e) => _iptal?.Cancel();
+
+    private void AnaForm_FormClosing(object sender, FormClosingEventArgs e) => _iptal?.Cancel();
+
+    /// <summary>Hatayı form içindeki kırmızı etikette ve durum çubuğunda gösterir.</summary>
+    private void HataGoster(string mesaj)
+    {
+        lblHata.Text = "⚠ " + mesaj;
+        lblHata.Visible = true;
+        rtbSohbet.ScrollToCaret(); // etiket sohbet alanını daraltınca son satır görünür kalsın
+        lblDurum.Text = "Hata: " + mesaj;
+    }
+
+    private void HataTemizle() => lblHata.Visible = false;
 
     private void btnTemizle_Click(object sender, EventArgs e) => SohbetiTemizle();
 
@@ -118,12 +161,14 @@ public partial class AnaForm : Form
     {
         _servis.Oturum.Mesajlar.Clear();
         rtbSohbet.Clear();
+        HataTemizle();
         lblDurum.Text = "Sohbet geçmişi temizlendi";
         txtMesaj.Focus();
     }
 
     private async void btnKaydet_Click(object sender, EventArgs e)
     {
+        HataTemizle();
         if (dlgKaydet.ShowDialog(this) != DialogResult.OK)
             return;
         try
@@ -134,12 +179,13 @@ public partial class AnaForm : Form
         }
         catch (ChatException hata)
         {
-            lblDurum.Text = hata.Message;
+            HataGoster(hata.Message);
         }
     }
 
     private async void btnYukle_Click(object sender, EventArgs e)
     {
+        HataTemizle();
         if (dlgYukle.ShowDialog(this) != DialogResult.OK)
             return;
         try
@@ -148,7 +194,7 @@ public partial class AnaForm : Form
         }
         catch (ChatException hata)
         {
-            lblDurum.Text = hata.Message;
+            HataGoster(hata.Message);
         }
     }
 
@@ -172,6 +218,7 @@ public partial class AnaForm : Form
     private void MesgulAyarla(bool mesgul)
     {
         btnGonder.Enabled = !mesgul;
+        btnDurdur.Enabled = mesgul;
         tlpUst.Enabled = !mesgul;
         flpIslemler.Enabled = !mesgul;
         lblYaziyor.Text = mesgul ? "Yazıyor…" : "";
@@ -198,6 +245,7 @@ public partial class AnaForm : Form
     {
         rtbSohbet.Select(rtbSohbet.TextLength, 0);
         rtbSohbet.SelectionAlignment = rol == Rol.User ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        rtbSohbet.SelectionIndent = rtbSohbet.SelectionRightIndent = 8;
         rtbSohbet.SelectionColor = rol == Rol.User ? KullaniciRengi : BotRengi;
         rtbSohbet.SelectionFont = yaziTipi;
         rtbSohbet.SelectedText = metin;
