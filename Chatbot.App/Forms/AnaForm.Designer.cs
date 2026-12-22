@@ -17,6 +17,14 @@ partial class AnaForm
 
     private void InitializeComponent()
     {
+        tlpUst = new TableLayoutPanel();
+        lblSunucu = new Label();
+        txtSunucu = new TextBox();
+        lblModel = new Label();
+        cmbModel = new ComboBox();
+        btnModelleriYenile = new Button();
+        lblTalimat = new Label();
+        txtTalimat = new TextBox();
         rtbSohbet = new RichTextBox();
         tlpAlt = new TableLayoutPanel();
         lblYaziyor = new Label();
@@ -24,9 +32,90 @@ partial class AnaForm
         btnGonder = new Button();
         stsDurum = new StatusStrip();
         lblDurum = new ToolStripStatusLabel();
+        tlpUst.SuspendLayout();
         tlpAlt.SuspendLayout();
         stsDurum.SuspendLayout();
         SuspendLayout();
+        // 
+        // tlpUst
+        // 
+        tlpUst.AutoSize = true;
+        tlpUst.ColumnCount = 5;
+        tlpUst.ColumnStyles.Add(new ColumnStyle());
+        tlpUst.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        tlpUst.ColumnStyles.Add(new ColumnStyle());
+        tlpUst.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        tlpUst.ColumnStyles.Add(new ColumnStyle());
+        tlpUst.Controls.Add(lblSunucu, 0, 0);
+        tlpUst.Controls.Add(txtSunucu, 1, 0);
+        tlpUst.Controls.Add(lblModel, 2, 0);
+        tlpUst.Controls.Add(cmbModel, 3, 0);
+        tlpUst.Controls.Add(btnModelleriYenile, 4, 0);
+        tlpUst.Controls.Add(lblTalimat, 0, 1);
+        tlpUst.Controls.Add(txtTalimat, 1, 1);
+        tlpUst.Dock = DockStyle.Top;
+        tlpUst.Name = "tlpUst";
+        tlpUst.Padding = new Padding(6);
+        tlpUst.RowCount = 2;
+        tlpUst.RowStyles.Add(new RowStyle());
+        tlpUst.RowStyles.Add(new RowStyle());
+        tlpUst.SetColumnSpan(txtTalimat, 4);
+        tlpUst.TabIndex = 2;
+        // 
+        // lblSunucu
+        // 
+        lblSunucu.Anchor = AnchorStyles.Left;
+        lblSunucu.AutoSize = true;
+        lblSunucu.Name = "lblSunucu";
+        lblSunucu.Text = "Sunucu adresi:";
+        // 
+        // txtSunucu
+        // 
+        txtSunucu.AccessibleName = "Sunucu adresi";
+        txtSunucu.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        txtSunucu.Name = "txtSunucu";
+        txtSunucu.TabIndex = 0;
+        // 
+        // lblModel
+        // 
+        lblModel.Anchor = AnchorStyles.Left;
+        lblModel.AutoSize = true;
+        lblModel.Name = "lblModel";
+        lblModel.Text = "Model:";
+        // 
+        // cmbModel
+        // 
+        cmbModel.AccessibleName = "Model";
+        cmbModel.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        cmbModel.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbModel.Name = "cmbModel";
+        cmbModel.TabIndex = 1;
+        // 
+        // btnModelleriYenile
+        // 
+        btnModelleriYenile.Name = "btnModelleriYenile";
+        btnModelleriYenile.Size = new Size(100, 30);
+        btnModelleriYenile.TabIndex = 2;
+        btnModelleriYenile.Text = "Yenile";
+        btnModelleriYenile.UseVisualStyleBackColor = true;
+        btnModelleriYenile.Click += btnModelleriYenile_Click;
+        // 
+        // lblTalimat
+        // 
+        lblTalimat.Anchor = AnchorStyles.Left;
+        lblTalimat.AutoSize = true;
+        lblTalimat.Name = "lblTalimat";
+        lblTalimat.Text = "Sistem talimatı:";
+        // 
+        // txtTalimat
+        // 
+        txtTalimat.AccessibleName = "Sistem talimatı";
+        txtTalimat.Dock = DockStyle.Fill;
+        txtTalimat.Multiline = true;
+        txtTalimat.Name = "txtTalimat";
+        txtTalimat.ScrollBars = ScrollBars.Vertical;
+        txtTalimat.Size = new Size(700, 46);
+        txtTalimat.TabIndex = 3;
         // 
         // rtbSohbet
         // 
@@ -104,6 +193,7 @@ partial class AnaForm
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(884, 700);
         Controls.Add(rtbSohbet);
+        Controls.Add(tlpUst);
         Controls.Add(tlpAlt);
         Controls.Add(stsDurum);
         Font = new Font("Segoe UI", 10F);
@@ -111,6 +201,9 @@ partial class AnaForm
         Name = "AnaForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Ders Asistanı Sohbet";
+        Shown += AnaForm_Shown;
+        tlpUst.ResumeLayout(false);
+        tlpUst.PerformLayout();
         tlpAlt.ResumeLayout(false);
         tlpAlt.PerformLayout();
         stsDurum.ResumeLayout(false);
@@ -121,6 +214,14 @@ partial class AnaForm
 
     #endregion
 
+    private TableLayoutPanel tlpUst;
+    private Label lblSunucu;
+    private TextBox txtSunucu;
+    private Label lblModel;
+    private ComboBox cmbModel;
+    private Button btnModelleriYenile;
+    private Label lblTalimat;
+    private TextBox txtTalimat;
     private RichTextBox rtbSohbet;
     private TableLayoutPanel tlpAlt;
     private Label lblYaziyor;

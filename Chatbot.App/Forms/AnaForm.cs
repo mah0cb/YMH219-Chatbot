@@ -14,7 +14,47 @@ public partial class AnaForm : Form
     public AnaForm()
     {
         InitializeComponent();
-        _servis.Oturum.Model = ChatServisi.OnerilenModel;
+        txtSunucu.Text = _servis.SunucuAdresi;
+        txtTalimat.Text = _servis.Oturum.SistemTalimati;
+    }
+
+    private async void AnaForm_Shown(object sender, EventArgs e) => await ModelleriListeleAsync();
+
+    private async void btnModelleriYenile_Click(object sender, EventArgs e) => await ModelleriListeleAsync();
+
+    /// <summary>Sunucudaki yüklü modelleri listeye doldurur, mümkünse önceki seçimi korur.</summary>
+    private async Task ModelleriListeleAsync()
+    {
+        btnModelleriYenile.Enabled = false;
+        lblDurum.Text = "Modeller alınıyor…";
+        try
+        {
+            _servis.SunucuAdresi = txtSunucu.Text;
+            var modeller = await _servis.ModelleriGetirAsync();
+            var onceki = cmbModel.SelectedIndex >= 0 ? cmbModel.Text : ChatServisi.OnerilenModel;
+            cmbModel.Items.Clear();
+            cmbModel.Items.AddRange([.. modeller]);
+            if (modeller.Count == 0)
+                throw new ChatException($"Ollama'da yüklü model yok. İndirmek için: ollama pull {ChatServisi.OnerilenModel}");
+            cmbModel.SelectedIndex = Math.Max(0, modeller.IndexOf(onceki));
+            lblDurum.Text = $"Hazır, {modeller.Count} model bulundu";
+        }
+        catch (ChatException hata)
+        {
+            lblDurum.Text = hata.Message;
+        }
+        finally
+        {
+            btnModelleriYenile.Enabled = true;
+        }
+    }
+
+    /// <summary>Formdaki ayarları servise aktarır.</summary>
+    private void AyarlariUygula()
+    {
+        _servis.SunucuAdresi = txtSunucu.Text;
+        _servis.Oturum.Model = cmbModel.Text;
+        _servis.Oturum.SistemTalimati = txtTalimat.Text.Trim();
     }
 
     private async void btnGonder_Click(object sender, EventArgs e) => await MesajGonderAsync();
@@ -32,6 +72,7 @@ public partial class AnaForm : Form
     private async Task MesajGonderAsync()
     {
         var metin = txtMesaj.Text.Trim();
+        AyarlariUygula();
         MesgulAyarla(true);
         try
         {
@@ -66,6 +107,7 @@ public partial class AnaForm : Form
     private void MesgulAyarla(bool mesgul)
     {
         btnGonder.Enabled = !mesgul;
+        tlpUst.Enabled = !mesgul;
         lblYaziyor.Text = mesgul ? "Yazıyor…" : "";
         if (mesgul)
             lblDurum.Text = "Yanıt bekleniyor…";
